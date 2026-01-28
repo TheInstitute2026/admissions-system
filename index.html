@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admissions Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Critical Inline Styles to FORCE Modern UI */
+    body,
+    html {
+      margin: 0;
+      padding: 0;
+      font-family: 'Outfit', sans-serif !important;
+    }
+
+    #login-view {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      width: 100vw;
+      background: #ffffff;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 10000;
+    }
+
+    .login-box {
+      background: #ffffff;
+      padding: 40px;
+      border-radius: 20px;
+      width: 90%;
+      max-width: 400px;
+      text-align: center;
+      box-shadow: none;
+      /* Removed shadow for cleaner look on white */
+    }
+
+    .login-box h1 {
+      font-family: 'Outfit', sans-serif !important;
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      color: #000000;
+      font-style: italic;
+      font-weight: 700;
+      background: none;
+      -webkit-text-fill-color: initial;
+    }
+
+    .login-box input {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .login-box button {
+      width: 100%;
+      padding: 12px;
+      background: #764ba2;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Login / Sign Up View -->
+  <div id="login-view" class="login-container">
+    <div class="login-wrapper">
+
+      <!-- Big Exterior Title -->
+      <h1 id="auth-title">THE INSTITUTE</h1>
+      <p id="auth-subtitle">Sign in to manage applicants
+      </p>
+
+      <div class="login-box">
+        <!-- Sign In Form -->
+        <form id="login-form">
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="login-email" required placeholder="admin@example.com">
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="login-password" required placeholder="••••••">
+          </div>
+          <button type="submit" class="btn-primary full-width">Sign In</button>
+          <p class="auth-footer">
+            Don't have an account? <a href="#" id="link-to-signup">Sign Up</a>
+            <br><br>
+            <a href="#" id="link-to-master" style="font-size: 11px; color: #888; text-decoration: none;">🔒 Master
+              Login</a>
+          </p>
+        </form>
+
+        <!-- Sign Up Form (Hidden by default) -->
+        <form id="signup-form" style="display: none;">
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="signup-email" required placeholder="newuser@example.com">
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="signup-password" required placeholder="Create a password">
+          </div>
+          <button type="submit" class="btn-primary full-width">Sign Up</button>
+          <p class="auth-footer">
+            Already have an account? <a href="#" id="link-to-login">Sign In</a>
+          </p>
+        </form>
+
+        <div id="auth-message" class="auth-message"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="app" class="app-layout" style="display: none;">
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <!-- Sidebar -->
+    <nav id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="user-profile">
+          <div class="avatar">A</div>
+          <span class="username">Admin</span>
+        </div>
+      </div>
+
+      <div class="sidebar-menu">
+        <div class="menu-label">Workspaces</div>
+        <a href="#" class="menu-item active" data-view="dashboard" onclick="window.navigateApp('dashboard')">
+          <span class="icon">🏠</span> Dashboard
+        </a>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content">
+
+      <!-- Dashboard View -->
+      <div id="view-dashboard" class="dashboard-container">
+        <h1 style="margin-bottom: 24px; font-size: 28px;">Welcome, Admin</h1>
+        <div class="dashboard-grid">
+          <!-- Card 1: Applicants -->
+          <div class="dash-card" onclick="window.navigateApp('applicants')">
+            <div class="card-icon">📄</div>
+            <h3>Applicants</h3>
+            <p>Manage new leads and admissions.</p>
+          </div>
+
+          <!-- Card 2: Students -->
+          <div class="dash-card" onclick="window.navigateApp('students')">
+            <div class="card-icon">🎓</div>
+            <h3>Students</h3>
+            <p>View enrolled trainees.</p>
+          </div>
+
+          <!-- Card 3: Employers -->
+          <div class="dash-card" onclick="window.navigateApp('employers')">
+            <div class="card-icon">🏢</div>
+            <h3>Employers</h3>
+            <p>Manage hiring partners & BD.</p>
+          </div>
+
+          <!-- Card 4: Placements -->
+          <div class="dash-card" onclick="window.navigateApp('placement_events')">
+            <div class="card-icon">📅</div>
+            <h3>Placements</h3>
+            <p>Interviews & Placement Events.</p>
+          </div>
+
+          <!-- Card 5: Connections -->
+          <div class="dash-card" onclick="window.navigateApp('global_connections')">
+            <div class="card-icon">🤝</div>
+            <h3>Connections</h3>
+            <p>View all personal network.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Master Dashboard View -->
+      <div id="view-master-dashboard" class="dashboard-container" style="display: none;">
+        <h1 style="margin-bottom: 8px; font-size: 28px; color: #764ba2;">Master Control</h1>
+        <p style="margin-bottom: 24px; color: #666;">System Overview & User Management</p>
+
+        <div class="dashboard-grid" style="margin-bottom: 40px;">
+          <div class="dash-card">
+            <div class="card-icon" style="background:#f3e8ff; color:#764ba2;">👥</div>
+            <h3>Total Users</h3>
+            <p id="master-total-users">-</p>
+          </div>
+          <div class="dash-card">
+            <div class="card-icon" style="background:#dcfce7; color:#16a34a;">🟢</div>
+            <h3>Active Today</h3>
+            <p id="master-active-today">-</p>
+          </div>
+          <div class="dash-card">
+            <div class="card-icon" style="background:#fee2e2; color:#dc2626;">🚫</div>
+            <h3>Banned</h3>
+            <p id="master-banned-users">-</p>
+          </div>
+        </div>
+
+        <div style="background: white; border-radius: 8px; border: 1px solid var(--border-color); overflow: hidden;">
+          <div
+            style="padding: 16px; border-bottom: 1px solid var(--border-color); background: #f9fafb; font-weight: 600;">
+            Registered Users
+          </div>
+          <table class="data-table" style="min-width: 100%;">
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Role</th>
+                <th>Joined</th>
+                <th>Last Seen</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="master-users-table">
+              <!-- Injected by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Table Wrapper (Shared by Applicants & Students) -->
+      <div id="view-table-wrapper" style="display: none; flex-direction: column; height: 100%;">
+        <header class="app-header">
+          <div class="title-group">
+            <button id="menu-toggle"
+              style="display: none; border: none; background: none; font-size: 24px; cursor: pointer;">☰</button>
+            <span class="icon-page" id="page-icon">📄</span>
+            <span class="page-title" id="page-title">Admissions / Applicants</span>
+          </div>
+
+          <!-- Filter & Search Group -->
+          <div class="filter-group" style="display: flex; gap: 8px; margin-left: auto; margin-right: 16px;">
+            <input type="text" id="search-input" class="search-input" placeholder="Search..." />
+
+            <select id="filter-status" class="filter-select">
+              <option value="">All Statuses</option>
+              <option value="Lead Received">Lead Received</option>
+              <option value="Contacted">Contacted</option>
+              <option value="Counselling Done">Counselling Done</option>
+              <option value="Aptitude / Trade Fit Check">Aptitude / Trade Fit Check</option>
+              <option value="Accepted">Accepted</option>
+              <option value="Waitlisted">Waitlisted</option>
+              <option value="Rejected">Rejected</option>
+              <option value="Enrolled">Enrolled</option>
+            </select>
+
+            <select id="filter-program" class="filter-select">
+              <option value="">All Programs</option>
+              <option value="Welding">Welding</option>
+              <option value="Electrical">Electrical</option>
+            </select>
+
+            <button id="btn-clear-filters" class="btn-secondary" title="Reset all filters">Clear</button>
+          </div>
+
+          <div class="actions-group">
+            <button id="btn-new" class="btn-primary">New</button>
+          </div>
+        </header>
+
+        <main class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width: 50px; text-align: center;">#</th>
+                <th style="width: 200px">Name</th>
+
+                <th style="width: 140px">Status</th>
+                <th style="width: 140px">Phone</th>
+                <th style="width: 200px">Email</th>
+                <th style="width: 140px">Program</th>
+                <th style="width: 140px">Education</th>
+                <th style="width: 80px">Exp.</th>
+                <th style="width: 120px">Source</th>
+                <th style="width: 300px">Notes</th>
+                <th style="width: 50px"></th> <!-- Actions -->
+              </tr>
+            </thead>
+            <tbody id="applicant-table-body">
+              <!-- Rows will be injected here by JS -->
+            </tbody>
+          </table>
+        </main>
+      </div>
+    </div>
+    <!-- New Applicant Modal -->
+    <div id="new-applicant-modal" class="modal">
+      <div class="modal-content">
+        <span class="close">&times;</span>
+        <h2>New Applicant</h2>
+        <form id="new-applicant-form">
+          <div class="form-group">
+            <label for="new-name">Full Name *</label>
+            <input type="text" id="new-name" required placeholder="Ex: John Doe">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="new-phone">Phone</label>
+              <input type="tel" id="new-phone" placeholder="10 digits">
+            </div>
+            <div class="form-group">
+              <label for="new-email">Email</label>
+              <input type="email" id="new-email" placeholder="john@example.com">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="new-education">Education</label>
+              <input type="text" id="new-education" placeholder="Ex: ITI / Diploma">
+            </div>
+            <div class="form-group">
+              <label for="new-experience">Prior Experience</label>
+              <select id="new-experience">
+                <option value="No">No</option>
+                <option value="Yes">Yes</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="new-program">Program</label>
+              <select id="new-program">
+                <option value="Welding">Welding</option>
+                <option value="Electrical">Electrical</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="new-source">Source</label>
+              <select id="new-source">
+                <option value="Walk-in">Walk-in</option>
+                <option value="Instagram">Instagram</option>
+                <option value="Referral">Referral</option>
+                <option value="Others">Others</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="new-notes">Notes</label>
+            <textarea id="new-notes" rows="3" placeholder="Any initial notes..."></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn-primary">Create Applicant</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- New Employer Modal -->
+    <div id="new-employer-modal" class="modal">
+      <div class="modal-content">
+        <span class="employer-close">&times;</span>
+        <h2>New Employer</h2>
+        <form id="new-employer-form">
+          <div class="form-group">
+            <label for="emp-name">Company Name *</label>
+            <input type="text" id="emp-name" required placeholder="Ex: ABC Manufacturing">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="emp-industry">Industry</label>
+              <select id="emp-industry">
+                <option value="Manufacturing">Manufacturing</option>
+                <option value="EPC">EPC</option>
+                <option value="Infra">Infra</option>
+                <option value="O&G">O&G</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="emp-location">Location</label>
+              <input type="text" id="emp-location" placeholder="City, State">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="emp-contact">Contact Info (Phone / Email)</label>
+            <input type="text" id="emp-contact" placeholder="HR Name + Number..." required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="emp-trade">Trade Needed</label>
+              <select id="emp-trade">
+                <option value="Welding">Welding</option>
+                <option value="Electrical">Electrical</option>
+                <option value="Both">Both</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="emp-volume">Hiring Volume</label>
+              <select id="emp-volume">
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-primary">Create Employer</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- New Employer Connection Modal -->
+    <div id="new-connection-modal" class="modal">
+      <div class="modal-content">
+        <span class="connection-close">&times;</span>
+        <h2>New Connection</h2>
+        <form id="new-connection-form">
+          <input type="hidden" id="conn-employer-id">
+          <div class="form-group">
+            <label for="conn-name">Contact Name *</label>
+            <input type="text" id="conn-name" required placeholder="Ex: Jane Doe">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="conn-role">Role</label>
+              <select id="conn-role">
+                <option value="HR">HR</option>
+                <option value="Plant Head">Plant Head</option>
+                <option value="QA">QA</option>
+                <option value="Maintenance">Maintenance</option>
+                <option value="Supervisor">Supervisor</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="conn-relation">Relationship Strength</label>
+              <select id="conn-relation">
+                <option value="Cold">Cold</option>
+                <option value="Warm">Warm</option>
+                <option value="Strong">Strong</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="conn-phone">Phone</label>
+              <input type="tel" id="conn-phone" placeholder="10 digits">
+            </div>
+            <div class="form-group">
+              <label for="conn-email">Email</label>
+              <input type="email" id="conn-email" placeholder="jane@company.com">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="conn-linkedin">LinkedIn</label>
+            <input type="url" id="conn-linkedin" placeholder="https://linkedin.com/in/...">
+          </div>
+          <div class="form-group">
+            <label for="conn-last-contact">Last Contacted</label>
+            <input type="date" id="conn-last-contact">
+          </div>
+          <div class="form-group">
+            <label for="conn-notes">Notes</label>
+            <textarea id="conn-notes" rows="2" placeholder="Any notes..."></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-primary">Add Connection</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- New Placement Interview Modal -->
+    <div id="new-interview-modal" class="modal">
+      <div class="modal-content">
+        <span class="interview-close">&times;</span>
+        <h2>New Interview / Event</h2>
+        <form id="new-interview-form">
+          <input type="hidden" id="int-student-id">
+
+          <div class="form-group" style="position: relative;">
+            <label for="int-student-search">Student *</label>
+            <input type="text" id="int-student-search" placeholder="Search by name..." autocomplete="off" required>
+            <div id="int-student-results" class="search-results-dropdown"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="int-employer">Employer *</label>
+            <select id="int-employer" required>
+              <option value="">Select Employer...</option>
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="int-role">Role</label>
+              <input type="text" id="int-role" placeholder="e.g. Welder">
+            </div>
+            <div class="form-group">
+              <label for="int-type">Type</label>
+              <select id="int-type">
+                <option value="Trade Test">Trade Test</option>
+                <option value="Technical">Technical</option>
+                <option value="HR">HR</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="int-outcome">Outcome</label>
+              <select id="int-outcome">
+                <option value="Pending">Pending</option>
+                <option value="Selected">Selected</option>
+                <option value="Rejected">Rejected</option>
+                <option value="Hold">Hold</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="int-date">Joining Date (if selected)</label>
+              <input type="date" id="int-date">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="int-salary">Offer Salary</label>
+            <input type="text" id="int-salary" placeholder="e.g. 15k/month">
+          </div>
+
+          <div class="form-group">
+            <label for="int-feedback">Feedback (Mandatory if Rejected)</label>
+            <textarea id="int-feedback" rows="2" placeholder="Feedback..."></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-primary">Add Event</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- User Profile Modal -->
+  <div id="profile-modal" class="modal">
+    <div class="modal-content" style="max-width: 400px;">
+      <span class="profile-close close">&times;</span>
+      <h2>User Profile</h2>
+      <form id="profile-form">
+        <div class="form-group">
+          <label for="profile-name">Display Name *</label>
+          <input type="text" id="profile-name" required placeholder="Enter your full name">
+        </div>
+        <div class="form-group">
+          <label for="profile-title">Job Title</label>
+          <input type="text" id="profile-title" placeholder="e.g. Admissions Officer">
+        </div>
+        <div class="form-group">
+          <label for="profile-phone">Phone Number</label>
+          <input type="tel" id="profile-phone" placeholder="+91 98765 43210">
+        </div>
+        <div class="form-group">
+          <label for="profile-bio">Bio</label>
+          <textarea id="profile-bio" rows="3" placeholder="Tell us a little about yourself..."></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn-primary">Save Changes</button>
+        </div>
+        <button type="button" id="btn-logout" class="btn-danger">Sign Out</button>
+      </form>
+    </div>
+  </div>
+
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+
+</html>
