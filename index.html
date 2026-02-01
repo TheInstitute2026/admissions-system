@@ -73,6 +73,53 @@
       cursor: pointer;
       margin-top: 10px;
     }
+
+    /* Side Drawer Styles */
+    .side-drawer {
+      position: fixed;
+      top: 0;
+      right: -450px;
+      /* Hidden off-screen */
+      width: 400px;
+      height: 100vh;
+      background: white;
+      box-shadow: -4px 0 15px rgba(0, 0, 0, 0.1);
+      z-index: 2000;
+      transition: right 0.3s ease-in-out;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .side-drawer.open {
+      right: 0;
+    }
+
+    .drawer-header {
+      padding: 20px;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8fafc;
+    }
+
+    .drawer-header h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      color: #333;
+    }
+
+    .drawer-content {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .drawer-footer {
+      padding: 20px;
+      border-top: 1px solid #eee;
+      background: #fff;
+    }
   </style>
 </head>
 
@@ -144,6 +191,21 @@
         <div class="menu-label">Workspaces</div>
         <a href="#" class="menu-item active" data-view="dashboard" onclick="window.navigateApp('dashboard')">
           <span class="icon">🏠</span> Dashboard
+        </a>
+        <a href="#" class="menu-item" data-view="applicants" onclick="window.navigateApp('applicants')">
+          <span class="icon">📄</span> Applicants
+        </a>
+        <a href="#" class="menu-item" data-view="students" onclick="window.navigateApp('students')">
+          <span class="icon">🎓</span> Students
+        </a>
+        <a href="#" class="menu-item" data-view="employers" onclick="window.navigateApp('employers')">
+          <span class="icon">🏢</span> Employers
+        </a>
+        <a href="#" class="menu-item" data-view="placement_events" onclick="window.navigateApp('placement_events')">
+          <span class="icon">📅</span> Placements
+        </a>
+        <a href="#" class="menu-item" data-view="global_connections" onclick="window.navigateApp('global_connections')">
+          <span class="icon">🤝</span> Connections
         </a>
       </div>
     </nav>
@@ -242,6 +304,11 @@
       <div id="view-table-wrapper" style="display: none; flex-direction: column; height: 100%;">
         <header class="app-header">
           <div class="title-group">
+            <!-- Back Button for Sub-views (Hidden by default) -->
+            <button id="btn-back"
+              style="display: none; border: none; background: none; font-size: 20px; cursor: pointer; margin-right: 8px;">
+              ←
+            </button>
             <button id="menu-toggle"
               style="display: none; border: none; background: none; font-size: 24px; cursor: pointer;">☰</button>
             <span class="icon-page" id="page-icon">📄</span>
@@ -253,7 +320,7 @@
             <input type="text" id="search-input" class="search-input" placeholder="Search..." />
 
             <select id="filter-status" class="filter-select">
-              <option value="">All Statuses</option>
+              <option value="">Status</option>
               <option value="Lead Received">Lead Received</option>
               <option value="Contacted">Contacted</option>
               <option value="Counselling Done">Counselling Done</option>
@@ -264,8 +331,8 @@
               <option value="Enrolled">Enrolled</option>
             </select>
 
-            <select id="filter-program" class="filter-select">
-              <option value="">All Programs</option>
+            <select id="filter-course" class="filter-select">
+              <option value="">All Courses</option>
               <option value="Welding">Welding</option>
               <option value="Electrical">Electrical</option>
             </select>
@@ -282,13 +349,14 @@
           <table class="data-table">
             <thead>
               <tr>
-                <th style="width: 50px; text-align: center;">#</th>
+                <th style="width: 40px;"></th> <!-- Edit Btn -->
+                <th style="width: 50px; text-align: center;">ID</th>
                 <th style="width: 200px">Name</th>
 
                 <th style="width: 140px">Status</th>
                 <th style="width: 140px">Phone</th>
                 <th style="width: 200px">Email</th>
-                <th style="width: 140px">Program</th>
+                <th style="width: 140px">Course</th>
                 <th style="width: 140px">Education</th>
                 <th style="width: 80px">Exp.</th>
                 <th style="width: 120px">Source</th>
@@ -316,21 +384,27 @@
           <div class="form-row">
             <div class="form-group">
               <label for="new-phone">Phone</label>
-              <input type="tel" id="new-phone" placeholder="10 digits">
+              <div style="display: flex; gap: 8px;">
+                <input type="text" value="+91" readonly
+                  style="width: 50px; text-align: center; background: #f9fafb; color: #555; border: 1px solid #ddd; border-radius: 8px;"
+                  tabindex="-1">
+                <input type="tel" id="new-phone" placeholder="10 digits" maxlength="10" pattern="[0-9]{10}" required
+                  style="flex: 1;" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);">
+              </div>
             </div>
             <div class="form-group">
               <label for="new-email">Email</label>
-              <input type="email" id="new-email" placeholder="john@example.com">
+              <input type="email" id="new-email" placeholder="john@example.com" required>
             </div>
           </div>
           <div class="form-row">
             <div class="form-group">
               <label for="new-education">Education</label>
-              <input type="text" id="new-education" placeholder="Ex: ITI / Diploma">
+              <input type="text" id="new-education" placeholder="Ex: ITI / Diploma" required>
             </div>
             <div class="form-group">
               <label for="new-experience">Prior Experience</label>
-              <select id="new-experience">
+              <select id="new-experience" required>
                 <option value="No">No</option>
                 <option value="Yes">Yes</option>
               </select>
@@ -338,15 +412,15 @@
           </div>
           <div class="form-row">
             <div class="form-group">
-              <label for="new-program">Program</label>
-              <select id="new-program">
+              <label for="new-course">Course</label>
+              <select id="new-course" required>
                 <option value="Welding">Welding</option>
                 <option value="Electrical">Electrical</option>
               </select>
             </div>
             <div class="form-group">
               <label for="new-source">Source</label>
-              <select id="new-source">
+              <select id="new-source" required>
                 <option value="Walk-in">Walk-in</option>
                 <option value="Instagram">Instagram</option>
                 <option value="Referral">Referral</option>
@@ -356,10 +430,72 @@
           </div>
           <div class="form-group">
             <label for="new-notes">Notes</label>
-            <textarea id="new-notes" rows="3" placeholder="Any initial notes..."></textarea>
+            <textarea id="new-notes" rows="3" placeholder="Any initial notes..." required></textarea>
           </div>
           <div class="form-actions">
             <button type="submit" class="btn-primary">Create Applicant</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- New Student Modal -->
+    <div id="new-student-modal" class="modal">
+      <div class="modal-content">
+        <span class="student-close">&times;</span>
+        <h2>New Student</h2>
+        <form id="new-student-form">
+          <div class="form-group">
+            <label for="stu-name">Full Name *</label>
+            <input type="text" id="stu-name" required placeholder="Ex: Rahul Kumar">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="stu-phone">Phone</label>
+              <div style="display: flex; gap: 8px;">
+                <input type="text" value="+91" readonly
+                  style="width: 50px; text-align: center; background: #f9fafb; color: #555; border: 1px solid #ddd; border-radius: 8px;"
+                  tabindex="-1">
+                <input type="tel" id="stu-phone" placeholder="10 digits" maxlength="10" pattern="[0-9]{10}" required
+                  style="flex: 1;" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="stu-email">Email</label>
+              <input type="email" id="stu-email" placeholder="rahul@example.com">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="stu-course">Course *</label>
+              <select id="stu-course" required>
+                <option value="" disabled selected>Select Course...</option>
+                <option value="Welding">Welding</option>
+                <option value="Electrical">Electrical</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="stu-batch">Batch</label>
+              <input type="text" id="stu-batch" placeholder="Ex: Jan 2026">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="stu-status">Status</label>
+              <select id="stu-status">
+                <option value="Active">Active</option>
+                <option value="Placed">Placed</option>
+                <option value="Dropout">Dropout</option>
+                <option value="Completed">Completed</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="stu-instructor">Instructor</label>
+              <input type="text" id="stu-instructor" placeholder="Optional">
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn-primary">Create Student</button>
           </div>
         </form>
       </div>
@@ -378,17 +514,20 @@
           <div class="form-row">
             <div class="form-group">
               <label for="emp-industry">Industry</label>
-              <select id="emp-industry">
+              <select id="emp-industry" required>
+                <option value="" disabled selected>Select Industry...</option>
                 <option value="Manufacturing">Manufacturing</option>
                 <option value="EPC">EPC</option>
                 <option value="Infra">Infra</option>
                 <option value="O&G">O&G</option>
                 <option value="Other">Other</option>
               </select>
+              <input type="text" id="emp-industry-other" placeholder="Enter custom Industry..."
+                style="display: none; margin-top: 8px;">
             </div>
             <div class="form-group">
               <label for="emp-location">Location</label>
-              <input type="text" id="emp-location" placeholder="City, State">
+              <input type="text" id="emp-location" placeholder="City, State" required>
             </div>
           </div>
           <div class="form-group">
@@ -398,21 +537,39 @@
           <div class="form-row">
             <div class="form-group">
               <label for="emp-trade">Trade Needed</label>
-              <select id="emp-trade">
+              <select id="emp-trade" required>
                 <option value="Welding">Welding</option>
                 <option value="Electrical">Electrical</option>
                 <option value="Both">Both</option>
                 <option value="Other">Other</option>
               </select>
             </div>
-            <div class="form-group">
-              <label for="emp-volume">Hiring Volume</label>
-              <select id="emp-volume">
-                <option value="Low">Low</option>
-                <option value="Medium">Medium</option>
-                <option value="High">High</option>
-              </select>
-            </div>
+          </div>
+          <div class="form-group">
+            <label for="emp-volume">Hiring Volume</label>
+            <select id="emp-volume" required>
+              <option value="Low">Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
+            </select>
+          </div>
+
+
+          <div class="form-group">
+            <label for="emp-mou">MoU Status</label>
+            <select id="emp-mou">
+              <option value="" selected>None / Pending</option>
+              <option value="Initiated">Initiated</option>
+              <option value="Negotiating">Negotiating</option>
+              <option value="Paused">Paused</option>
+              <option value="Signed">Signed</option>
+            </select>
+          </div>
+
+
+          <div class="form-group">
+            <label for="emp-notes">Notes</label>
+            <textarea id="emp-notes" rows="2" placeholder="Any initial notes..."></textarea>
           </div>
 
           <div class="form-actions">
@@ -436,44 +593,56 @@
           <div class="form-row">
             <div class="form-group">
               <label for="conn-role">Role</label>
-              <select id="conn-role">
+              <select id="conn-role" required>
                 <option value="HR">HR</option>
                 <option value="Plant Head">Plant Head</option>
                 <option value="QA">QA</option>
                 <option value="Maintenance">Maintenance</option>
                 <option value="Supervisor">Supervisor</option>
+                <option value="Other">Other</option>
               </select>
+              <input type="text" id="conn-role-other" placeholder="Enter Role..."
+                style="display: none; margin-top: 8px;">
             </div>
             <div class="form-group">
               <label for="conn-relation">Relationship Strength</label>
-              <select id="conn-relation">
+              <select id="conn-relation" required>
+                <option value="New">New</option>
                 <option value="Cold">Cold</option>
                 <option value="Warm">Warm</option>
                 <option value="Strong">Strong</option>
+                <option value="Ex-Employee">Ex-Employee</option>
+                <option value="Do Not Contact">Do Not Contact</option>
               </select>
             </div>
           </div>
           <div class="form-row">
             <div class="form-group">
               <label for="conn-phone">Phone</label>
-              <input type="tel" id="conn-phone" placeholder="10 digits">
+              <div style="display: flex; gap: 8px;">
+                <input type="text" value="+91" readonly
+                  style="width: 50px; text-align: center; background: #f9fafb; color: #555; border: 1px solid #ddd; border-radius: 8px;"
+                  tabindex="-1">
+                <input type="tel" id="conn-phone" placeholder="10 digits" maxlength="10" pattern="[0-9]{10}" required
+                  style="flex: 1;" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);">
+              </div>
             </div>
             <div class="form-group">
               <label for="conn-email">Email</label>
-              <input type="email" id="conn-email" placeholder="jane@company.com">
+              <input type="email" id="conn-email" placeholder="jane@company.com" required>
             </div>
           </div>
           <div class="form-group">
             <label for="conn-linkedin">LinkedIn</label>
-            <input type="url" id="conn-linkedin" placeholder="https://linkedin.com/in/...">
+            <input type="text" id="conn-linkedin" placeholder="https://linkedin.com/in/...">
           </div>
           <div class="form-group">
             <label for="conn-last-contact">Last Contacted</label>
-            <input type="date" id="conn-last-contact">
+            <input type="date" id="conn-last-contact" required>
           </div>
           <div class="form-group">
             <label for="conn-notes">Notes</label>
-            <textarea id="conn-notes" rows="2" placeholder="Any notes..."></textarea>
+            <textarea id="conn-notes" rows="2" placeholder="Any notes..." required></textarea>
           </div>
 
           <div class="form-actions">
@@ -508,11 +677,11 @@
           <div class="form-row">
             <div class="form-group">
               <label for="int-role">Role</label>
-              <input type="text" id="int-role" placeholder="e.g. Welder">
+              <input type="text" id="int-role" placeholder="e.g. Welder" required>
             </div>
             <div class="form-group">
               <label for="int-type">Type</label>
-              <select id="int-type">
+              <select id="int-type" required>
                 <option value="Trade Test">Trade Test</option>
                 <option value="Technical">Technical</option>
                 <option value="HR">HR</option>
@@ -522,17 +691,24 @@
 
           <div class="form-row">
             <div class="form-group">
-              <label for="int-outcome">Outcome</label>
-              <select id="int-outcome">
-                <option value="Pending">Pending</option>
-                <option value="Selected">Selected</option>
-                <option value="Rejected">Rejected</option>
-                <option value="Hold">Hold</option>
+              <label for="int-status">Status</label>
+              <select id="int-status" required>
+                <option value="Resume Submitted">Resume Submitted</option>
+                <option value="Resume Under Review">Resume Under Review</option>
+                <option value="Resume Rejected">Resume Rejected</option>
+                <option value="Resume Selected">Resume Selected</option>
+                <option value="Phone Interview">Phone Interview</option>
+                <option value="Online Interview">Online Interview</option>
+                <option value="Aptitude Test">Aptitude Test</option>
+                <option value="HR Interview">HR Interview</option>
+                <option value="Supervisor Interview">Supervisor Interview</option>
+                <option value="Manager Interview">Manager Interview</option>
+                <option value="Practical Interview">Practical Interview</option>
               </select>
             </div>
             <div class="form-group">
               <label for="int-date">Joining Date (if selected)</label>
-              <input type="date" id="int-date">
+              <input type="date" id="int-date" required>
             </div>
           </div>
 
@@ -582,6 +758,22 @@
         </div>
         <button type="button" id="btn-logout" class="btn-danger">Sign Out</button>
       </form>
+    </div>
+  </div>
+
+  <!-- Edit Side Drawer -->
+  <div id="edit-drawer" class="side-drawer">
+    <div class="drawer-header">
+      <h2 id="drawer-title">Edit Record</h2>
+      <button id="drawer-close" class="close-btn">&times;</button>
+    </div>
+    <div class="drawer-content">
+      <form id="edit-form">
+        <!-- Dynamic Fields Injected Here -->
+      </form>
+    </div>
+    <div class="drawer-footer">
+      <button id="drawer-save-btn" class="btn-primary">Save Changes</button>
     </div>
   </div>
 

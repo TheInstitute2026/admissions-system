@@ -4,53 +4,24 @@
 export function renderTextCell(value, placeholder = '', onBlur) {
     const div = document.createElement('div');
     div.className = 'cell-text';
-    div.contentEditable = true;
+    // READ ONLY: No contentEditable
     div.textContent = value || '';
-    div.dataset.placeholder = placeholder;
-
-    div.addEventListener('blur', () => {
-        const newValue = div.textContent;
-        if (newValue !== value) { // Basic dirty check
-            onBlur && onBlur(newValue);
-        }
-    });
-
-    // Handle Enter key to blur
-    div.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-            e.preventDefault();
-            div.blur();
-        }
-    });
-
+    // Removed all listeners
     return div;
 }
 
 export function renderDateCell(value, onBlur) {
     const input = document.createElement('input');
     input.type = 'date';
-    input.className = 'cell-date-input'; // Need to ensure css supports this or inline style
+    input.className = 'cell-date-input';
     input.style.border = 'none';
     input.style.background = 'transparent';
     input.style.width = '100%';
     input.style.fontFamily = 'inherit';
     input.style.fontSize = 'inherit';
     input.value = value || '';
-
-    input.addEventListener('blur', () => {
-        const newValue = input.value;
-        if (newValue !== value) {
-            onBlur && onBlur(newValue);
-        }
-    });
-
-    // Handle Enter to blur
-    input.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-            input.blur();
-        }
-    });
-
+    input.disabled = true; // READ ONLY
+    // Removed listeners
     return input;
 }
 
@@ -115,13 +86,11 @@ export function renderSelectCell(value, options, colorMap = {}, onChange) {
 
     container.appendChild(menu);
 
-    // Toggle Logic
+    // Toggle Logic - DISABLED FOR READ ONLY
+    /*
     function openMenu() {
-        // Close all other open menus first (basic singleton pattern behavior via doc click)
         document.querySelectorAll('.custom-select-menu.open').forEach(el => el.classList.remove('open'));
         menu.classList.add('open');
-
-        // Basic positioning check (if near bottom of screen, flip? - MVP skip)
     }
 
     function closeMenu() {
@@ -136,12 +105,8 @@ export function renderSelectCell(value, options, colorMap = {}, onChange) {
             openMenu();
         }
     });
-
-    // Close on outside click is handled by a global listener in main.js or here?
-    // Let's add a self-contained listener that attaches when open.
-    // Actually, simpler to just listen on document globally.
-    // For now, let's attach a document listener that we remove? 
-    // Optimization: Just rely on bubbling. 
+    */
+    // READ ONLY: No interaction.
 
     return container;
 }
@@ -184,7 +149,7 @@ export const SKILL_READINESS_COLORS = {
     'Red': 'bg-red'
 };
 
-export const PROGRAM_COLORS = {
+export const COURSE_COLORS = {
     'Welding': 'bg-orange',
     'Electrical': 'bg-blue',
 };
@@ -226,9 +191,12 @@ export const HIRING_VOLUME_COLORS = {
 };
 
 export const RELATIONSHIP_STRENGTH_COLORS = {
+    'New': 'bg-purple',
     'Cold': 'bg-blue',
     'Warm': 'bg-orange',
-    'Strong': 'bg-green'
+    'Strong': 'bg-green',
+    'Ex-Employee': 'bg-gray',
+    'Do Not Contact': 'bg-red'
 };
 
 export const ROLE_COLORS = {
@@ -236,7 +204,8 @@ export const ROLE_COLORS = {
     'Plant Head': 'bg-red',
     'QA': 'bg-yellow',
     'Maintenance': 'bg-orange',
-    'Supervisor': 'bg-blue'
+    'Supervisor': 'bg-blue',
+    'Other': 'bg-gray'
 };
 
 export const INTERVIEW_TYPE_COLORS = {
@@ -245,9 +214,28 @@ export const INTERVIEW_TYPE_COLORS = {
     'HR': 'bg-purple'
 };
 
-export const INTERVIEW_OUTCOME_COLORS = {
+export const INTERVIEW_STATUS_COLORS = {
+    'Resume Submitted': 'bg-gray',
+    'Resume Under Review': 'bg-blue',
+    'Resume Rejected': 'bg-red',
+    'Resume Selected': 'bg-green',
+    'Phone Interview': 'bg-purple',
+    'Online Interview': 'bg-purple',
+    'Aptitude Test': 'bg-yellow',
+    'HR Interview': 'bg-orange',
+    'Supervisor Interview': 'bg-orange',
+    'Manager Interview': 'bg-teal',
+    'Practical Interview': 'bg-pink',
+    // Backward compatibility
     'Pending': 'bg-gray',
     'Selected': 'bg-green',
     'Rejected': 'bg-red',
     'Hold': 'bg-yellow'
+};
+
+export const MOU_STATUS_COLORS = {
+    'Initiated': 'bg-blue',
+    'Negotiating': 'bg-yellow',
+    'Paused': 'bg-orange',
+    'Signed': 'bg-green'
 };

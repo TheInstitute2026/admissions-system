@@ -14,7 +14,7 @@ create table public.students (
   enrollment_number text unique,
   
   -- Props from UI
-  program text,
+  course text,
   batch text,
   status text default 'Active', 
   education_level text,     -- New
@@ -38,11 +38,11 @@ create policy "Public Delete" on public.students for delete using (true);
 
 -- 4. MIGRATE DATA: Copy 'Enrolled' applicants to 'students'
 insert into public.students (
-  applicant_id, full_name, email, phone, program, 
+  applicant_id, full_name, email, phone, course, 
   status, education_level, prior_experience, source, notes, created_at
 )
 select 
-  id, full_name, email, phone, program, 
+  id, full_name, email, phone, course, 
   'Active', -- Default status for students
   education_level, prior_experience, source, notes, created_at
 from public.applicants

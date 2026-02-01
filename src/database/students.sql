@@ -13,7 +13,7 @@ create table public.students (
   enrollment_number text unique,
   
   -- Academic Info
-  program text,     -- e.g. 'Electrical', 'Welding'
+  course text,     -- e.g. 'Electrical', 'Welding'
   batch text,       -- e.g. '2024-A', 'Morning Batch'
   status text default 'Active', -- 'Active', 'Completed', 'Dropped', 'On Hold'
   

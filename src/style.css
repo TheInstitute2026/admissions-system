@@ -333,9 +333,7 @@ button:active {
   background-color: var(--bg-primary);
 }
 
-.app-container {
-  /* Deprecated legacy class usage, kept reset */
-}
+/* .app-container legacy removed */
 
 /* Header */
 .app-header {
@@ -405,6 +403,7 @@ button:active {
 .data-table {
   width: 100%;
   border-collapse: collapse;
+  /* Reverted to collapse for perfect alignment */
   min-width: 1000px;
   table-layout: fixed;
   font-size: 14px;
@@ -412,32 +411,28 @@ button:active {
 
 .data-table th,
 .data-table td {
-  border-right: 1px solid transparent;
-  /* Cleaner look */
+  border-right: 1px solid #f0f0f0;
+  /* Use consistent light gray */
   border-bottom: 1px solid var(--border-color);
-  padding: 10px 8px;
-  /* Reduced side padding for tighter look */
+  padding: 0 8px;
+  /* Tighter padding */
   text-align: left;
   vertical-align: middle;
-  /* Center vertically */
-  height: 48px;
-  /* Taller rows */
-  white-space: pre-wrap;
-  /* Allow wrapping */
+  height: 40px;
+  /* Compact rows */
 
-  /* FIXED: Allow Dropdowns to overflow */
+  /* Single Line Enforcement */
+  white-space: nowrap;
+
+  /* Allow Dropdowns to overflow, BUT text must handle itself */
   overflow: visible;
 
-  text-overflow: ellipsis;
   position: relative;
   transition: background-color 0.1s;
 }
 
 
-.data-table th,
-.data-table td {
-  border-right: 1px solid #f0f0f0;
-}
+
 
 .data-table th:last-child,
 .data-table td:last-child {
@@ -493,6 +488,13 @@ button:active {
   border-radius: 4px;
   cursor: text;
   transition: background 0.2s, box-shadow 0.2s;
+
+  /* Truncation Logic */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  display: block;
 }
 
 .cell-text[contenteditable]:hover {
@@ -514,15 +516,20 @@ button:active {
   display: inline-flex;
   align-items: center;
   padding: 4px 8px;
-  /* Bigger touch target */
   border-radius: 4px;
   font-size: 13px;
   color: var(--text-on-color);
-  white-space: normal;
+  white-space: nowrap;
+  /* No Wrap */
   font-weight: 500;
   transition: all 0.2s;
   text-align: center;
   line-height: 1.2;
+
+  /* Truncate if too long */
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Select Container */
@@ -609,6 +616,17 @@ button:active {
   color: #a65c56;
 }
 
+/* Missing Status Colors */
+.bg-teal {
+  background-color: #e0f2f1;
+  color: #00695c;
+}
+
+.bg-green-dark {
+  background-color: #1b5e20;
+  color: #e8f5e9;
+}
+
 /* Scrollbar styling */
 ::-webkit-scrollbar {
   width: 10px;
@@ -632,6 +650,9 @@ button:active {
 .custom-select-container {
   position: relative;
   display: inline-block;
+  max-width: 100%;
+  /* Constraint width */
+  vertical-align: middle;
 }
 
 /* Dashboard */
@@ -689,48 +710,7 @@ button:active {
   font-size: 14px;
 }
 
-/* Dashboard */
-.dashboard-container {
-  padding: 40px;
-  animation: fadeIn 0.3s ease-out;
-}
-
-.dashboard-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 24px;
-}
-
-.dash-card {
-  background: white;
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  padding: 24px;
-  cursor: pointer;
-  transition: all 0.2s;
-  box-shadow: var(--shadow-sm);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.dash-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
-  border-color: var(--border-focus);
-}
-
-.card-icon {
-  font-size: 32px;
-  background: var(--bg-secondary);
-  width: 48px;
-  height: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 8px;
-}
+/* Dashboard styles removed (duplicates) */
 
 .dash-card h3 {
   margin: 0;
@@ -751,6 +731,12 @@ button:active {
   display: inline-flex;
   align-items: center;
   transition: opacity 0.2s;
+
+  /* Force Truncation */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 
 .custom-select-trigger:hover {

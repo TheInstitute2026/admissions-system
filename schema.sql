@@ -6,7 +6,7 @@ create table applicants (
   status text default 'Lead Received',
   phone text,
   email text,
-  program text,
+  course text,
   education_level text,
   prior_experience boolean default false,
   source text,

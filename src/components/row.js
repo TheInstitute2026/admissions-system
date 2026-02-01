@@ -1,5 +1,5 @@
 
-import { renderTextCell, renderSelectCell, renderDateCell, STATUS_COLORS, PROGRAM_COLORS, SOURCE_COLORS, STUDENT_STATUS_COLORS, SKILL_READINESS_COLORS, YES_NO_COLORS, EMPLOYER_STATUS_COLORS, INDUSTRY_COLORS, HIRING_VOLUME_COLORS, RELATIONSHIP_STRENGTH_COLORS, ROLE_COLORS, INTERVIEW_TYPE_COLORS, INTERVIEW_OUTCOME_COLORS } from './cells.js';
+import { renderTextCell, renderSelectCell, renderDateCell, STATUS_COLORS, COURSE_COLORS, SOURCE_COLORS, STUDENT_STATUS_COLORS, SKILL_READINESS_COLORS, YES_NO_COLORS, EMPLOYER_STATUS_COLORS, INDUSTRY_COLORS, HIRING_VOLUME_COLORS, RELATIONSHIP_STRENGTH_COLORS, ROLE_COLORS, INTERVIEW_TYPE_COLORS, INTERVIEW_STATUS_COLORS, MOU_STATUS_COLORS } from './cells.js';
 import { supabase } from '../supabase.js';
 
 // Update a row in a specific table
@@ -54,7 +54,7 @@ async function updateRow(table, id, field, value) {
                 full_name: appData.full_name,
                 email: appData.email,
                 phone: appData.phone,
-                program: appData.program,
+                course: appData.course,
                 status: 'Active',
                 education_level: appData.education_level,
                 prior_experience: appData.prior_experience,
@@ -91,60 +91,77 @@ export function renderRow(data, tableName = 'applicants', index = null) {
     if (tableName === 'employers') {
         // === EMPLOYER ROW ===
 
-        // 1. # ID
+        // 1. Edit Action
+        const editTd = document.createElement('td');
+        const editBtn = document.createElement('button');
+        editBtn.className = 'btn-icon';
+        editBtn.innerHTML = '✏️';
+        editBtn.title = 'Edit Employer';
+        editBtn.style.background = 'none';
+        editBtn.style.border = 'none';
+        editBtn.style.cursor = 'pointer';
+        editBtn.onclick = (e) => {
+            e.stopPropagation();
+            document.dispatchEvent(new CustomEvent('open-edit-drawer', { detail: { data, table: 'employers', index } }));
+        };
+        editTd.appendChild(editBtn);
+        tr.appendChild(editTd);
+
+        // 2. # ID
         const idTd = document.createElement('td');
         idTd.style.textAlign = 'center';
         idTd.style.color = 'var(--text-secondary)';
         idTd.textContent = (index !== null && index !== undefined) ? index : data.id;
         tr.appendChild(idTd);
 
-        // 2. Company Name
+        // 3. Company Name
         const nameTd = document.createElement('td');
-        nameTd.appendChild(renderTextCell(data.company_name, 'Company Name', handleUpdate('company_name')));
+        nameTd.appendChild(renderTextCell(data.company_name, 'Company Name')); // Read Only
         tr.appendChild(nameTd);
 
         // 3. Industry
         const industryTd = document.createElement('td');
-        industryTd.appendChild(renderSelectCell(data.industry, INDUSTRY_COLORS, INDUSTRY_COLORS, handleUpdate('industry')));
+        industryTd.appendChild(renderSelectCell(data.industry, INDUSTRY_COLORS, INDUSTRY_COLORS));
         tr.appendChild(industryTd);
 
         // 4. Location
         const locTd = document.createElement('td');
-        locTd.appendChild(renderTextCell(data.location, 'Location', handleUpdate('location')));
+        locTd.appendChild(renderTextCell(data.location, 'Location'));
         tr.appendChild(locTd);
 
         // 5. Phone / Email
         const contactTd = document.createElement('td');
-        contactTd.appendChild(renderTextCell(data.phone_email, 'Contact Info', handleUpdate('phone_email')));
+        contactTd.appendChild(renderTextCell(data.phone_email, 'Contact Info'));
         tr.appendChild(contactTd);
 
         // 6. Trade Needed
         const tradeTd = document.createElement('td');
-        // Simple select or text? Let's use generic colors for now or program colors
-        // Reuse PROGRAM_COLORS for common trades + add others? 
-        // Let's just use text for flexibility or a simple select if strictly defined. 
-        // Implementation plan said Enum/Text. Let's use Select with simple map.
         const tradeOptions = ['Welding', 'Electrical', 'Both', 'Other'];
         const tradeColors = { 'Welding': 'bg-orange', 'Electrical': 'bg-blue', 'Both': 'bg-purple', 'Other': 'bg-gray' };
-        tradeTd.appendChild(renderSelectCell(data.trade_needed, tradeOptions, tradeColors, handleUpdate('trade_needed')));
+        tradeTd.appendChild(renderSelectCell(data.trade_needed, tradeOptions, tradeColors));
         tr.appendChild(tradeTd);
 
         // 7. Hiring Volume
         const volTd = document.createElement('td');
-        volTd.appendChild(renderSelectCell(data.hiring_volume, HIRING_VOLUME_COLORS, HIRING_VOLUME_COLORS, handleUpdate('hiring_volume')));
+        volTd.appendChild(renderSelectCell(data.hiring_volume, HIRING_VOLUME_COLORS, HIRING_VOLUME_COLORS));
         tr.appendChild(volTd);
 
         // 8. MoU Status
         const mouTd = document.createElement('td');
-        mouTd.appendChild(renderTextCell(data.mou_status, 'MoU/Agmt', handleUpdate('mou_status')));
+        mouTd.appendChild(renderSelectCell(data.mou_status, MOU_STATUS_COLORS, MOU_STATUS_COLORS));
         tr.appendChild(mouTd);
 
         // 9. Employer Status (Flow)
         const statusTd = document.createElement('td');
-        statusTd.appendChild(renderSelectCell(data.employer_status, EMPLOYER_STATUS_COLORS, EMPLOYER_STATUS_COLORS, handleUpdate('employer_status')));
+        statusTd.appendChild(renderSelectCell(data.employer_status, EMPLOYER_STATUS_COLORS, EMPLOYER_STATUS_COLORS));
         tr.appendChild(statusTd);
 
-        // 10. Actions (View Connections)
+        // 10. Notes
+        const notesTd = document.createElement('td');
+        notesTd.appendChild(renderTextCell(data.notes, 'Enter Notes'));
+        tr.appendChild(notesTd);
+
+        // 11. Actions (View Connections)
         // We need to inject this BEFORE the delete button, so let's handle it as a cell
         // BUT the delete button is separate at the end. 
         // We will append a "View Contacts" button in a new cell or reuse one?
@@ -173,12 +190,15 @@ export function renderRow(data, tableName = 'applicants', index = null) {
             document.dispatchEvent(event);
         });
 
-        // Append to name td
+        // Prepend to name td
         nameTd.style.display = 'flex';
         nameTd.style.alignItems = 'center';
-        nameTd.style.justifyContent = 'flex-start'; // Changed from space-between
-        nameTd.style.gap = '8px'; // Add gap
-        nameTd.appendChild(viewBtn);
+        nameTd.style.justifyContent = 'flex-start';
+
+        viewBtn.style.marginLeft = '0px';
+        viewBtn.style.marginRight = '8px';
+
+        nameTd.insertBefore(viewBtn, nameTd.firstChild);
 
     } else if (tableName === 'employer_connections' || tableName === 'global_connections') {
         // === EMPLOYER CONNECTIONS ROW (Shared Logic) ===
@@ -198,16 +218,31 @@ export function renderRow(data, tableName = 'applicants', index = null) {
             updateRow(dbTable, data.id, field, value);
         };
 
-        // 1. # ID
+        // 1. Edit Action
+        const editTd = document.createElement('td');
+        const editBtn = document.createElement('button');
+        editBtn.className = 'btn-icon';
+        editBtn.innerHTML = '✏️';
+        editBtn.style.background = 'none';
+        editBtn.style.border = 'none';
+        editBtn.style.cursor = 'pointer';
+        editBtn.onclick = (e) => {
+            e.stopPropagation();
+            document.dispatchEvent(new CustomEvent('open-edit-drawer', { detail: { data, table: dbTable, index } }));
+        };
+        editTd.appendChild(editBtn);
+        tr.appendChild(editTd);
+
+        // 2. # ID
         const idTd = document.createElement('td');
         idTd.style.textAlign = 'center';
         idTd.style.color = 'var(--text-secondary)';
         idTd.textContent = (index !== null && index !== undefined) ? index : data.id;
         tr.appendChild(idTd);
 
-        // 2. Contact Name
+        // 3. Contact Name
         const nameTd = document.createElement('td');
-        nameTd.appendChild(renderTextCell(data.contact_name, 'Name', handleDbUpdate('contact_name')));
+        nameTd.appendChild(renderTextCell(data.contact_name, 'Name'));
         tr.appendChild(nameTd);
 
         // 3. Company Name (Standardized for all connection views)
@@ -224,37 +259,37 @@ export function renderRow(data, tableName = 'applicants', index = null) {
 
         // 4. Role
         const roleTd = document.createElement('td');
-        roleTd.appendChild(renderSelectCell(data.role, ROLE_COLORS, ROLE_COLORS, handleDbUpdate('role')));
+        roleTd.appendChild(renderSelectCell(data.role, ROLE_COLORS, ROLE_COLORS));
         tr.appendChild(roleTd);
 
         // 5. Phone
         const phoneTd = document.createElement('td');
-        phoneTd.appendChild(renderTextCell(data.phone, 'Phone', handleDbUpdate('phone')));
+        phoneTd.appendChild(renderTextCell(data.phone, 'Phone'));
         tr.appendChild(phoneTd);
 
         // 6. Email
         const emailTd = document.createElement('td');
-        emailTd.appendChild(renderTextCell(data.email, 'Email', handleDbUpdate('email')));
+        emailTd.appendChild(renderTextCell(data.email, 'Email'));
         tr.appendChild(emailTd);
 
         // 7. LinkedIn
         const linkedinTd = document.createElement('td');
-        linkedinTd.appendChild(renderTextCell(data.linkedin, 'LinkedIn URL', handleDbUpdate('linkedin')));
+        linkedinTd.appendChild(renderTextCell(data.linkedin, 'LinkedIn URL'));
         tr.appendChild(linkedinTd);
 
         // 8. Relationship Strength
         const relTd = document.createElement('td');
-        relTd.appendChild(renderSelectCell(data.relationship_strength, RELATIONSHIP_STRENGTH_COLORS, RELATIONSHIP_STRENGTH_COLORS, handleDbUpdate('relationship_strength')));
+        relTd.appendChild(renderSelectCell(data.relationship_strength, RELATIONSHIP_STRENGTH_COLORS, RELATIONSHIP_STRENGTH_COLORS));
         tr.appendChild(relTd);
 
         // 9. Last Contacted Date
         const dateTd = document.createElement('td');
-        dateTd.appendChild(renderDateCell(data.last_contacted_date, handleDbUpdate('last_contacted_date')));
+        dateTd.appendChild(renderDateCell(data.last_contacted_date));
         tr.appendChild(dateTd);
 
         // 10. Notes
         const notesTd = document.createElement('td');
-        notesTd.appendChild(renderTextCell(data.notes, 'Notes', handleDbUpdate('notes')));
+        notesTd.appendChild(renderTextCell(data.notes, 'Notes'));
         tr.appendChild(notesTd);
 
     } else if (tableName === 'students') {
@@ -262,78 +297,112 @@ export function renderRow(data, tableName = 'applicants', index = null) {
 
         // 1. # ID
         // 1. # ID
+        // 1. Edit Action
+        const editTd = document.createElement('td');
+        const editBtn = document.createElement('button');
+        editBtn.className = 'btn-icon';
+        editBtn.innerHTML = '✏️';
+        editBtn.style.background = 'none';
+        editBtn.style.border = 'none';
+        editBtn.style.cursor = 'pointer';
+        editBtn.onclick = (e) => {
+            e.stopPropagation();
+            document.dispatchEvent(new CustomEvent('open-edit-drawer', { detail: { data, table: 'students', index } }));
+        };
+        editTd.appendChild(editBtn);
+        tr.appendChild(editTd);
+
+        // 2. # ID
         const idTd = document.createElement('td');
         idTd.style.textAlign = 'center';
         idTd.style.color = 'var(--text-secondary)';
         idTd.textContent = (index !== null && index !== undefined) ? index : data.id;
         tr.appendChild(idTd);
 
-        // 2. Name
+        // 3. Name
         const nameTd = document.createElement('td');
-        // If we want to allow editing name here:
-        nameTd.appendChild(renderTextCell(data.full_name, 'Name', handleUpdate('full_name')));
-        nameTd.style.display = 'flex';
-        nameTd.style.alignItems = 'center';
-        nameTd.style.justifyContent = 'flex-start';
-        nameTd.style.gap = '8px';
+
+        // Inner wrapper for layout
+        const nameWrapper = document.createElement('div');
+        nameWrapper.style.display = 'flex';
+        nameWrapper.style.alignItems = 'center';
+        nameWrapper.style.width = '100%';
+        nameWrapper.style.height = '100%';
+        nameWrapper.style.overflow = 'hidden';
+
+        const nameText = renderTextCell(data.full_name, 'Name');
+        nameText.style.flex = '1';
+        nameWrapper.appendChild(nameText);
+
+        nameTd.appendChild(nameWrapper);
+
         tr.appendChild(nameTd);
 
-        // 3. Program
-        const programTd = document.createElement('td');
-        programTd.appendChild(renderSelectCell(data.program, PROGRAM_COLORS, PROGRAM_COLORS, handleUpdate('program')));
-        tr.appendChild(programTd);
+        // 4. Course
+        const courseTd = document.createElement('td');
+        courseTd.appendChild(renderSelectCell(data.course || data.Course || data.program, COURSE_COLORS, COURSE_COLORS));
+        tr.appendChild(courseTd);
 
-        // 4. Batch
+        // 5. Batch
         const batchTd = document.createElement('td');
-        batchTd.appendChild(renderTextCell(data.batch, 'Batch', handleUpdate('batch')));
+        batchTd.appendChild(renderTextCell(data.batch, 'Batch'));
         tr.appendChild(batchTd);
 
-        // 5. Status (Student Workflow)
+        // 6. Status (Student Workflow)
         const statusTd = document.createElement('td');
-        // Import new colors if needed, for now reuse STATUS_COLORS or define specific one
-        // We need to import STUDENT_STATUS_COLORS from cells.js (need to add import at top)
-        // Assuming we update imports!
-        // We will pass the student colors map
-        statusTd.appendChild(renderSelectCell(data.status, import.meta.definedParameters ? STUDENT_STATUS_COLORS : STUDENT_STATUS_COLORS, STUDENT_STATUS_COLORS, handleUpdate('status')));
+        statusTd.appendChild(renderSelectCell(data.status, import.meta.definedParameters ? STUDENT_STATUS_COLORS : STUDENT_STATUS_COLORS, STUDENT_STATUS_COLORS));
         tr.appendChild(statusTd);
 
-        // 6. Bay Number
+        // 7. Bay Number
         const bayTd = document.createElement('td');
-        bayTd.appendChild(renderTextCell(data.bay_number, 'Bay', handleUpdate('bay_number')));
+        bayTd.appendChild(renderTextCell(data.bay_number, 'Bay'));
         tr.appendChild(bayTd);
 
-        // 7. Instructor
+        // 8. Instructor
         const instrTd = document.createElement('td');
-        instrTd.appendChild(renderTextCell(data.instructor, 'Instr.', handleUpdate('instructor')));
+        instrTd.appendChild(renderTextCell(data.instructor, 'Instr.'));
         tr.appendChild(instrTd);
 
-        // 8. Attendance %
+        // 9. Attendance %
         const attTd = document.createElement('td');
-        attTd.appendChild(renderTextCell(data.attendance_pct, '%', handleUpdate('attendance_pct')));
+        attTd.appendChild(renderTextCell(data.attendance_pct, '%'));
         tr.appendChild(attTd);
 
-        // 9. Skill Readiness (Green/Amber/Red)
+        // 10. Skill Readiness
         const skillTd = document.createElement('td');
-        skillTd.appendChild(renderSelectCell(data.skill_readiness, SKILL_READINESS_COLORS, SKILL_READINESS_COLORS, handleUpdate('skill_readiness')));
+        skillTd.appendChild(renderSelectCell(data.skill_readiness, SKILL_READINESS_COLORS, SKILL_READINESS_COLORS));
         tr.appendChild(skillTd);
 
-        // 10. Trade Test Result
+        // 11. Trade Test Result
         const testTd = document.createElement('td');
-        testTd.appendChild(renderTextCell(data.trade_test_result, 'Result', handleUpdate('trade_test_result')));
+        testTd.appendChild(renderTextCell(data.trade_test_result, 'Result'));
         tr.appendChild(testTd);
 
-        // 11. Safety Clearance (Boolean)
+        // 12. Safety Clearance (Boolean)
         const safetyTd = document.createElement('td');
         const safeLabel = data.safety_clearance ? 'Yes' : 'No';
-        safetyTd.appendChild(renderSelectCell(safeLabel, YES_NO_COLORS, YES_NO_COLORS, (newLabel) => {
-            updateRow(tableName, data.id, 'safety_clearance', newLabel === 'Yes');
-        }));
+        safetyTd.appendChild(renderSelectCell(safeLabel, YES_NO_COLORS, YES_NO_COLORS));
         tr.appendChild(safetyTd);
 
     } else if (tableName === 'placement_events') {
         // === PLACEMENT EVENT ROW ===
 
-        // 1. # ID
+        // 1. Edit Action
+        const editTd = document.createElement('td');
+        const editBtn = document.createElement('button');
+        editBtn.className = 'btn-icon';
+        editBtn.innerHTML = '✏️';
+        editBtn.style.background = 'none';
+        editBtn.style.border = 'none';
+        editBtn.style.cursor = 'pointer';
+        editBtn.onclick = (e) => {
+            e.stopPropagation();
+            document.dispatchEvent(new CustomEvent('open-edit-drawer', { detail: { data, table: 'placement_events', index } }));
+        };
+        editTd.appendChild(editBtn);
+        tr.appendChild(editTd);
+
+        // 2. # ID
         const idTd = document.createElement('td');
         idTd.style.textAlign = 'center';
         idTd.style.color = 'var(--text-secondary)';
@@ -360,101 +429,106 @@ export function renderRow(data, tableName = 'applicants', index = null) {
         empTd.textContent = empName;
         tr.appendChild(empTd);
 
-        // 4. Role
+        // 5. Role
         const roleTd = document.createElement('td');
-        roleTd.appendChild(renderTextCell(data.role, 'Role', handleUpdate('role')));
+        roleTd.appendChild(renderTextCell(data.role, 'Role'));
         tr.appendChild(roleTd);
 
-        // 4. Type
+        // 6. Type
         const typeTd = document.createElement('td');
-        typeTd.appendChild(renderSelectCell(data.interview_type, INTERVIEW_TYPE_COLORS, INTERVIEW_TYPE_COLORS, handleUpdate('interview_type')));
+        typeTd.appendChild(renderSelectCell(data.interview_type, INTERVIEW_TYPE_COLORS, INTERVIEW_TYPE_COLORS));
         tr.appendChild(typeTd);
 
-        // 5. Outcome
+        // 7. Status (was Outcome)
         const outTd = document.createElement('td');
-        outTd.appendChild(renderSelectCell(data.outcome, INTERVIEW_OUTCOME_COLORS, INTERVIEW_OUTCOME_COLORS, handleUpdate('outcome')));
+        outTd.appendChild(renderSelectCell(data.status, INTERVIEW_STATUS_COLORS, INTERVIEW_STATUS_COLORS));
         tr.appendChild(outTd);
 
-        // 6. Offer Salary
+        // 8. Offer Salary
         const salTd = document.createElement('td');
-        salTd.appendChild(renderTextCell(data.offer_salary, '--', handleUpdate('offer_salary')));
+        salTd.appendChild(renderTextCell(data.offer_salary, '--'));
         tr.appendChild(salTd);
 
-        // 7. Joining Date
+        // 9. Joining Date
         const joinTd = document.createElement('td');
-        // Simple text input for date for now
-        joinTd.appendChild(renderTextCell(data.joining_date, 'YYYY-MM-DD', handleUpdate('joining_date')));
+        joinTd.appendChild(renderTextCell(data.joining_date, 'YYYY-MM-DD'));
         tr.appendChild(joinTd);
 
-        // 8. Feedback
+        // 10. Feedback
         const feedTd = document.createElement('td');
-        feedTd.appendChild(renderTextCell(data.feedback, 'Feedback', handleUpdate('feedback')));
+        feedTd.appendChild(renderTextCell(data.feedback, 'Feedback'));
         tr.appendChild(feedTd);
 
     } else {
         // === APPLICANT ROW (Existing Logic) ===
-        // ID
+        // 1. Edit Action
+        const editTd = document.createElement('td');
+        const editBtn = document.createElement('button');
+        editBtn.className = 'btn-icon';
+        editBtn.innerHTML = '✏️';
+        editBtn.style.background = 'none';
+        editBtn.style.border = 'none';
+        editBtn.style.cursor = 'pointer';
+        editBtn.onclick = (e) => {
+            e.stopPropagation();
+            document.dispatchEvent(new CustomEvent('open-edit-drawer', { detail: { data, table: 'applicants', index } }));
+        };
+        editTd.appendChild(editBtn);
+        tr.appendChild(editTd);
+
+        // 2. ID
         const idTd = document.createElement('td');
         idTd.style.textAlign = 'center';
         idTd.style.color = 'var(--text-secondary)';
-        // Use data.id if index is null/undefined.
         idTd.textContent = (index !== null && index !== undefined) ? index : data.id;
         tr.appendChild(idTd);
 
-        // Full Name
+        // 3. Full Name
         const nameTd = document.createElement('td');
         const nameVal = data.full_name === 'Enter Name' ? '' : data.full_name;
-        nameTd.appendChild(renderTextCell(nameVal, 'Enter Name', handleUpdate('full_name')));
+        nameTd.appendChild(renderTextCell(nameVal, 'Enter Name'));
         tr.appendChild(nameTd);
 
-        // Status
+        // 4. Status
         const statusTd = document.createElement('td');
-        statusTd.appendChild(renderSelectCell(data.status, STATUS_COLORS, STATUS_COLORS, handleUpdate('status')));
+        statusTd.appendChild(renderSelectCell(data.status, STATUS_COLORS, STATUS_COLORS));
         tr.appendChild(statusTd);
 
-        // Phone
+        // 5. Phone
         const phoneTd = document.createElement('td');
-        phoneTd.appendChild(renderTextCell(data.phone, 'Enter Phone', handleUpdate('phone')));
+        phoneTd.appendChild(renderTextCell(data.phone, 'Enter Phone'));
         tr.appendChild(phoneTd);
 
-        // Email
+        // 6. Email
         const emailTd = document.createElement('td');
-        emailTd.appendChild(renderTextCell(data.email, 'Enter Email', handleUpdate('email')));
+        emailTd.appendChild(renderTextCell(data.email, 'Enter Email'));
         tr.appendChild(emailTd);
 
-        // Program 
-        const programTd = document.createElement('td');
-        programTd.appendChild(renderSelectCell(data.program, PROGRAM_COLORS, PROGRAM_COLORS, handleUpdate('program')));
-        tr.appendChild(programTd);
+        // 7. Course 
+        const courseTd = document.createElement('td');
+        courseTd.appendChild(renderSelectCell(data.course || data.Course || data.program, COURSE_COLORS, COURSE_COLORS));
+        tr.appendChild(courseTd);
 
-        // Education Level
+        // 8. Education Level
         const eduTd = document.createElement('td');
-        eduTd.appendChild(renderTextCell(data.education_level, 'Enter Edu', handleUpdate('education_level')));
+        eduTd.appendChild(renderTextCell(data.education_level, 'Enter Edu'));
         tr.appendChild(eduTd);
 
-        // Prior Experience (Boolean)
+        // 9. Prior Experience (Boolean)
         const expTd = document.createElement('td');
         const currentLabel = data.prior_experience ? 'Yes' : 'No';
-
-        // Define simple yes/no map locally if needed, or import
         const expColorMap = { 'Yes': 'bg-green', 'No': 'bg-orange' };
-
-        const expSelect = renderSelectCell(currentLabel, ['Yes', 'No'], expColorMap, (newLabel) => {
-            const boolVal = (newLabel === 'Yes');
-            updateRow(tableName, data.id, 'prior_experience', boolVal);
-        });
-
-        expTd.appendChild(expSelect);
+        expTd.appendChild(renderSelectCell(currentLabel, ['Yes', 'No'], expColorMap));
         tr.appendChild(expTd);
 
-        // Source
+        // 10. Source
         const sourceTd = document.createElement('td');
-        sourceTd.appendChild(renderSelectCell(data.source, SOURCE_COLORS, SOURCE_COLORS, handleUpdate('source')));
+        sourceTd.appendChild(renderSelectCell(data.source, SOURCE_COLORS, SOURCE_COLORS));
         tr.appendChild(sourceTd);
 
-        // Notes
+        // 11. Notes
         const notesTd = document.createElement('td');
-        notesTd.appendChild(renderTextCell(data.notes, 'Enter Notes', handleUpdate('notes')));
+        notesTd.appendChild(renderTextCell(data.notes, 'Enter Notes'));
         tr.appendChild(notesTd);
     }
 
@@ -494,9 +568,10 @@ export function renderRow(data, tableName = 'applicants', index = null) {
                 if (tbody) {
                     const rows = tbody.querySelectorAll('tr');
                     rows.forEach((row, idx) => {
-                        const firstCell = row.querySelector('td:first-child');
-                        if (firstCell) {
-                            firstCell.textContent = idx + 1;
+                        // Index is now the 2nd column (after Edit button)
+                        const indexCell = row.querySelector('td:nth-child(2)');
+                        if (indexCell) {
+                            indexCell.textContent = idx + 1;
                         }
                     });
                     // Check if empty
