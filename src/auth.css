@@ -1,0 +1,179 @@
+/* Isolating Auth Styles to ensure they load correctly */
+
+/* Import Font just in case */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+
+/* Reset for Auth Container */
+#login-view {
+    all: unset;
+    /* Reset inherited styles if any */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    width: 100vw;
+    background: #ffffff;
+    font-family: 'Outfit', sans-serif;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 9999;
+}
+
+#login-view * {
+    box-sizing: border-box;
+}
+
+/* Wrapper for Title + Card */
+.login-wrapper {
+    width: 100%;
+    max-width: 450px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.login-box {
+    background: rgba(255, 255, 255, 1);
+    padding: 40px;
+    border-radius: 24px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    /* Softer shadow */
+    width: 100%;
+    border: 1px solid #f1f5f9;
+    animation: fadeIn 0.5s ease-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Big Exterior Title */
+#auth-title {
+    margin: 0 0 8px 0;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 800;
+    font-size: 3.5rem;
+    letter-spacing: -2px;
+    color: #ef4444;
+    /* Bright Red */
+    text-transform: uppercase;
+    line-height: 1;
+}
+
+#auth-subtitle {
+    color: #64748b;
+    margin: 0 0 32px 0;
+    font-size: 1.1rem;
+    font-weight: 400;
+}
+
+/* Inputs */
+.login-box input {
+    width: 100%;
+    padding: 14px 16px;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    font-size: 16px;
+    font-family: 'Outfit', sans-serif;
+    transition: all 0.2s;
+    background-color: #ffffff;
+    margin-top: 8px;
+    color: #1e293b;
+}
+
+.login-box input::placeholder {
+    color: #cbd5e1;
+}
+
+.login-box input:focus {
+    outline: none;
+    border-color: #000000;
+    background-color: white;
+}
+
+.login-box label {
+    display: block;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 700;
+    color: #94a3b8;
+    margin-bottom: 4px;
+    margin-top: 16px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+/* Button */
+.login-box button {
+    margin-top: 28px;
+    width: 100%;
+    background: #000000;
+    color: white;
+    font-weight: 600;
+    padding: 16px;
+    font-size: 16px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.login-box button:hover {
+    background: #333;
+    transform: translateY(-1px);
+}
+
+.login-box button:active {
+    transform: translateY(0);
+}
+
+/* Footer Links */
+.auth-footer {
+    margin-top: 24px;
+    font-size: 0.9rem;
+    color: #64748b;
+}
+
+.auth-footer a {
+    color: #764ba2;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.auth-footer a:hover {
+    text-decoration: underline;
+}
+
+/* Messages */
+.auth-message {
+    margin-top: 16px;
+    font-size: 0.9em;
+    padding: 10px;
+    border-radius: 8px;
+    display: none;
+    text-align: left;
+}
+
+.auth-message.error {
+    display: block;
+    background-color: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fee2e2;
+}
+
+.auth-message.success {
+    display: block;
+    background-color: #f0fdf4;
+    color: #16a34a;
+    border: 1px solid #dcfce7;
+}
